@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SessionTimeoutGuard from "../_components/SessionTimeoutGuard";
 import SiteHeader from "./_components/SiteHeader";
 import { MARKETING_NAV } from "@/lib/nav";
 
@@ -75,6 +76,10 @@ export default function MarketingLayout({
           </p>
         </div>
       </footer>
+
+      {/* 세션 자동 로그아웃 감시 — 로그인 상태로 공개 페이지에 머무는 경우만 동작한다.
+          만료 시 로그인 화면으로 보내지 않고 현재 페이지를 유지한다. */}
+      <SessionTimeoutGuard expireBehavior="stay" />
     </div>
   );
 }

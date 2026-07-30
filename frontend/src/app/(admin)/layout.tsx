@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SessionTimeoutGuard from "../_components/SessionTimeoutGuard";
 import AdminSidebar from "./_components/AdminSidebar";
 
 // 관리자 영역 공통 셸 (사이드바 — admin 역할만, 최종 인가는 백엔드가 강제)
@@ -45,6 +46,9 @@ export default function AdminLayout({
 
         <main className="min-w-0 flex-1">{children}</main>
       </div>
+
+      {/* 세션 자동 로그아웃 감시 (설정: 백엔드 Auth:Session) */}
+      <SessionTimeoutGuard />
     </div>
   );
 }

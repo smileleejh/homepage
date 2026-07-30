@@ -43,6 +43,14 @@ builder.Services
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(5));
 
+// 세션 자동 로그아웃 — 설정(Auth:Session)으로 만료 시간·기준·경고 시점을 제어한다.
+// ConfigureApplicationCookie는 Identity가 세운 쿠키 옵션을 덮어써야 하므로 위 Identity 등록 뒤에 온다.
+builder.Services.Configure<AuthSessionOptions>(
+    builder.Configuration.GetSection(AuthSessionOptions.SectionName));
+var sessionOptions = builder.Configuration.GetSection(AuthSessionOptions.SectionName)
+    .Get<AuthSessionOptions>() ?? new AuthSessionOptions();
+builder.Services.AddSessionTimeout(sessionOptions);
+
 builder.Services.AddAuthorization();
 
 // 실제 클라이언트 IP 복원 — 브라우저는 Next.js BFF하고만 통신하므로, 그대로 두면 모든 요청의
@@ -170,6 +178,9 @@ app.MapGet("/api/auth/me", (ClaimsPrincipal user) =>
     roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value),
   });
 });
+
+// 세션 자동 로그아웃: 정책 조회 + 세션 연장(하트비트)
+app.MapSessionEndpoints();
 
 // 헬스체크
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
