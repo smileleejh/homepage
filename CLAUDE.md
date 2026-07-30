@@ -66,6 +66,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 개발: `npm run dev` → `http://localhost:3000`
   - 빌드: `npm run build` / 린트: `npm run lint` (**커밋 전 필수**)
   - 환경: `.env.local`의 `BACKEND_API_URL=http://localhost:5259`
+- **리포 루트 단축** (루트 `package.json` — 의존성 없는 위임 전용):
+  - `npm run dev`(→ `frontend`, 3000) / `npm run build` / `npm run lint`(**커밋 전 필수**)는 `npm --prefix frontend`로 위임
+  - `npm run dev:api`(→ 백엔드, 5259)
+  - 루트에는 `package.json`만 있고 `node_modules`는 `frontend/`에만 둔다(workspaces 미사용)
 
 ## 인증 / BFF 흐름
 
