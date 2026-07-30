@@ -76,6 +76,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 브라우저 → Next.js(`/api/*`는 `src/app/api/[...path]/route.ts`가 백엔드로 프록시, 인증 쿠키 포워딩) → ASP.NET Core API.
 - Identity 쿠키 로그인은 `POST /api/auth/login?useCookies=true`. 로그아웃은 커스텀 `POST /api/auth/logout`.
 - 보호 라우트 가드: `src/proxy.ts` (Next.js 16에서 middleware가 **proxy**로 개명). 최종 인가는 백엔드 `[Authorize]`.
+- 세션 자동 로그아웃: 설정 `Auth:Session`(Enabled / TimeoutMinutes / Mode `Idle`·`Absolute` / WarningSeconds)이 단일 출처. 서버 쿠키 만료가 최종 강제이고, 프론트 `SessionTimeoutGuard`가 `/api/auth/session/policy`·`heartbeat`로 경고·연장을 처리한다 (DESIGN §4.5).
 
 ## 데이터 모델 메모 (Identity 영향)
 

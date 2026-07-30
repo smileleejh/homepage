@@ -97,6 +97,8 @@ App Router **라우트 그룹**으로 3영역을 분리하고, 각 그룹의 `la
 | POST `/api/auth/resendConfirmationEmail` | 인증메일 재발송 | 공개 | Identity |
 | POST `/api/auth/forgotPassword` / `resetPassword` | 비밀번호 재설정 | 공개 | Identity |
 | GET `/api/auth/me` | 현재 사용자(역할·상태) | 직원 | 커스텀/`manage/info` |
+| GET `/api/auth/session/policy` | 자동 로그아웃 정책 조회 | 공개 | **커스텀** — 프론트 타이머가 서버 설정을 따르게 내려준다 |
+| POST `/api/auth/session/heartbeat` | 세션 연장 / 남은 시간 | 직원 | **커스텀** — Idle은 쿠키 재발급, Absolute는 남은 시간만 |
 | POST `/api/inquiries` | 문의 제출 | 공개 | Rate limit + 스팸 방지 |
 | GET `/api/admin/inquiries` | 문의 목록/검색 | 관리자 | 상태·기간·키워드 필터 |
 | GET `/api/admin/inquiries/{id}` | 문의 상세 | 관리자 | |
@@ -283,6 +285,11 @@ sequenceDiagram
 - **역할:** 시드 데이터로 `employee`·`admin` 역할 생성. `[Authorize]`(직원), `[Authorize(Roles = "admin")]`(관리자). 소유권 검사(본인 글/댓글)는 서비스 계층에서.
 - **상태 정책:** `status != active`(정지/미인증) 사용자를 차단하는 커스텀 정책 또는 로그인 훅.
 - **프론트 가드:** `proxy.ts`가 보호 경로에서 인증 쿠키·역할을 1차 확인(UX). 최종 강제는 API.
+- **세션 자동 로그아웃:** 설정 `Auth:Session`(Enabled / TimeoutMinutes / Mode / WarningSeconds)이 단일 출처다.
+  - `Idle` — 인증 쿠키의 sliding 만료. 활동이 있으면 만료가 뒤로 밀린다.
+  - `Absolute` — 로그인 시각을 인증 속성 `session.start`에 새기고 매 요청에서 검사한다. 보안 스탬프 재검증이 쿠키를 재발급해도 기준점이 리셋되지 않는다.
+  - **최종 강제는 서버 쿠키 만료**이고, 프론트 `SessionTimeoutGuard`는 정책을 받아 경고 모달·화면 정리만 담당한다(공개 영역은 현재 페이지 유지, 보호 영역은 `/login?reason=timeout`).
+  - 운영 중 `Absolute`로 전환한 시점에 이미 발급된 쿠키에는 `session.start`가 없다 — 그 세션은 쿠키 자체 만료에 맡긴다.
 
 ### 4.6 파일 업로드 흐름
 
@@ -301,7 +308,7 @@ sequenceDiagram
 | 오류 응답 | RFC7807 `ProblemDetails` 통일 포맷 |
 | 로깅 | Serilog (구조화 로그), 요청/오류 추적 |
 | 스팸 방지 | 문의 엔드포인트에 **Rate Limiting** + 허니팟/캡차 |
-| 보안 | HttpOnly·SameSite 쿠키, CSRF 대응, 업로드 검증, HTTPS 강제 |
+| 보안 | HttpOnly·SameSite 쿠키, **세션 자동 로그아웃**(§4.5), CSRF 대응, 업로드 검증, HTTPS 강제 |
 | 설정 | 백엔드 `appsettings`+환경변수 / 프론트 `.env.local` (비밀은 커밋 금지) |
 | API 문서 | OpenAPI(Swagger)로 계약 공유 |
 
