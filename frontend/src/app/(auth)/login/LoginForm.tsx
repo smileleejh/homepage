@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { extractProblemMessage } from "@/lib/api";
 import { SESSION_TIMEOUT_REASON } from "@/lib/session";
+import { resolveInternalPath } from "@/lib/url";
 
 // Identity 로그인 실패 사유를 한국어 안내로 바꾼다.
 // 서버는 401 ProblemDetails의 detail에 SignInResult 값("Failed"/"NotAllowed"/"LockedOut")을 담아 보낸다.
@@ -48,8 +49,8 @@ export default function LoginForm() {
     });
     if (res.ok) {
       setLoading(false);
-      const returnUrl = params.get("returnUrl") ?? "/board";
-      router.push(returnUrl);
+      // returnUrl은 쿼리로 들어오는 값이라 외부 URL이 섞일 수 있다 — 내부 경로만 통과시킨다
+      router.push(resolveInternalPath(params.get("returnUrl"), "/board"));
       return;
     }
 
